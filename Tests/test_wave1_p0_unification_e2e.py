@@ -286,6 +286,7 @@ static void add_pmap_io_range(UINT64 addr, UINT64 size, UINT32 flags, UINT32 typ
 }
 
 static void add_chosen_u32(const char *key, UINT32 val) {
+  assert(strlen(key) < 32); /* ADT dt_prop_t.key[32] requires NUL termination */
   assert(g_chosen_prop_count < ARRAY_SIZE(g_chosen_props));
   HOST_CHOSEN_PROP *p = &g_chosen_props[g_chosen_prop_count++];
   p->key = key;
@@ -627,15 +628,15 @@ int main(void) {
   assert(!host_pcie_handoff_present(NULL, NULL, NULL));
   assert(mprotect((void *)(UINTN)guest_top, phys_top - guest_top, PROT_READ | PROT_WRITE) == 0);
 
-  /* 4. Future standalone C-native Aura HV advertising explicit wireless handoff
-   *    (/chosen/aura,windows-wireless-handoff-v2 = 1) alongside secboot +
-   *    region-id-81 + valid NWH2 -> SUCCEEDS & publishes HOB! */
+  /* 4. Standalone C-native Aura HV advertising explicit wireless handoff
+   *    (/chosen/aura,windows-wireless-v2 = 1; <= 31-byte ADT key limit)
+   *    alongside secboot + region-id-81 + valid NWH2 -> SUCCEEDS & publishes HOB! */
   reset_state();
   memset(arena, 0, total_span);
   set_product_name("MacBook Air");
   add_chosen_u32("aura,windows-secboot-v1", 1);
   add_chosen_u32("aura,windows-psci-suspend-v1", 1);
-  add_chosen_u32("aura,windows-wireless-handoff-v2", 1);
+  add_chosen_u32("aura,windows-wireless-v2", 1);
   g_has_carveouts = true;
   add_carveout_u64_pair("region-id-81", phys_top - 0x40000ULL, 0x40000ULL);
   ba->revision = 2;

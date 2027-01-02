@@ -391,7 +391,7 @@ NtasiWirelessProbeAllowed (
   Chosen = dt_get ("/chosen");
   if (Chosen != NULL) {
     Length = 0;
-    Bytes  = dt_prop (Chosen, "aura,windows-wireless-handoff-v2", &Length);
+    Bytes  = dt_prop (Chosen, "aura,windows-wireless-v2", &Length);
     if ((Bytes != NULL) && (Length == sizeof (UINT32))) {
       ExplicitFlag = (UINT32)Bytes[0] |
                      ((UINT32)Bytes[1] << 8) |
